@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#718b78">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Katzen-Tagebuch">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Katzen-Tagebuch</title>
+<style>
+:root{--green:#718b78;--green-dark:#45634e;--sage:#e7eee7;--cream:#f7f5ef;--ink:#29352d;--muted:#758078;--line:#e4e7e1;--white:#fff;--red:#b75f55}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+header{padding:calc(18px + env(safe-area-inset-top)) 18px 16px;background:var(--green);color:white;border-radius:0 0 24px 24px}
+header .eyebrow{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;opacity:.85}header h1{font-size:25px;margin:5px 0 3px}header p{margin:0;font-size:13px;opacity:.9}
+main{max-width:680px;margin:auto;padding:16px}
+h2{font-size:19px;margin:6px 0 12px}.sub{color:var(--muted);font-size:13px;margin-top:-5px;margin-bottom:14px}
+.card{background:var(--white);border:1px solid var(--line);border-radius:18px;padding:15px;margin-bottom:13px;box-shadow:0 3px 12px #33443308}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.catname{font-size:17px;font-weight:700}
+.pill{background:var(--sage);color:var(--green-dark);padding:5px 9px;border-radius:30px;font-size:11px;font-weight:700}
+label{display:block;font-size:12px;color:var(--muted);font-weight:650;margin:12px 0 6px}
+input,select,textarea{width:100%;border:1px solid var(--line);background:#fff;border-radius:11px;padding:11px;font:inherit;color:var(--ink);min-height:43px}
+textarea{min-height:65px;resize:vertical}
+.choice{display:flex;gap:7px}.choice button,.secondary,.primary,.danger{border:1px solid var(--line);border-radius:11px;padding:10px 12px;background:#fff;color:var(--ink);font:inherit;cursor:pointer}
+.choice button{flex:1;font-size:13px}.choice button.active{background:var(--sage);border-color:var(--green);color:var(--green-dark);font-weight:700}
+.primary{background:var(--green);border-color:var(--green);color:#fff;font-weight:700;width:100%;margin-top:13px}
+.secondary{background:var(--sage);border-color:var(--sage);color:var(--green-dark);font-weight:650}
+.danger{color:var(--red);background:#fff7f5;border-color:#f0d8d4}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.hidden{display:none!important}
+nav{position:fixed;bottom:0;left:0;right:0;background:#ffffffed;backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:9px 5px calc(9px + env(safe-area-inset-bottom));z-index:5}
+nav button{border:0;background:none;color:var(--muted);font-size:11px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px 10px}
+nav button b{font-size:20px;font-weight:500}nav button.active{color:var(--green-dark);font-weight:800}
+.metric{background:var(--sage);padding:13px;border-radius:14px}.metric strong{display:block;font-size:25px;margin-top:3px}.metric span{font-size:12px;color:var(--muted)}
+.barline{height:9px;background:#edf0eb;border-radius:20px;overflow:hidden;margin:7px 0}.barline i{display:block;height:100%;background:var(--green);border-radius:20px}
+.entry{border-top:1px solid var(--line);padding:10px 0;font-size:13px}.entry:first-child{border-top:0}
+.small{font-size:12px;color:var(--muted)}.tag{display:inline-block;background:#f0f2ed;border-radius:8px;padding:4px 7px;margin:3px 3px 0 0;font-size:11px}
+.empty{text-align:center;color:var(--muted);padding:24px 8px;font-size:13px}
+.section-title{display:flex;justify-content:space-between;align-items:center;margin:15px 0 8px}
+hr{border:0;border-top:1px solid var(--line);margin:13px 0}
+</style>
+</head>
+<body>
+<header><div class="eyebrow">Für Perry · Simba · Nala</div><h1>Katzen-Tagebuch 🐾</h1><p>Fütterung und Gesundheit im Blick behalten</p></header>
+<main>
+<section id="view-today">
+ <div class="row"><h2>Dein Tagesprotokoll</h2><span class="pill" id="todayLabel"></span></div>
+ <div class="card">
+  <label for="entryDate">Datum</label><input id="entryDate" type="date">
+  <div class="small" style="margin-top:7px">Jede Fütterung und jedes Gesundheitsereignis wird einzeln gespeichert.</div>
+ </div>
+ <div id="catForms"></div>
+ <div class="card">
+  <h3 style="margin:0 0 5px">Gespeicherte Einträge heute</h3><div id="todayEntries"></div>
+ </div>
+</section>
+<section id="view-history" class="hidden">
+ <h2>Verlauf</h2><p class="sub">Gespeicherte Fütterungen und Gesundheitsereignisse</p>
+ <div class="card"><label for="historyCat">Katze</label><select id="historyCat"><option value="Alle">Alle Katzen</option><option>Perry</option><option>Simba</option><option>Nala</option></select>
+ <label for="historyMonth">Monat</label><input type="month" id="historyMonth"></div>
+ <div class="card" id="historyList"></div>
+</section>
+<section id="view-stats" class="hidden">
+ <h2>Statistiken</h2><p class="sub">Futtervorlieben sowie Erbrechen und Durchfall</p>
+ <div class="card"><label for="statsCat">Katze</label><select id="statsCat"><option>Alle Katzen</option><option>Perry</option><option>Simba</option><option>Nala</option></select>
+ <label>Zeitraum</label><div class="choice"><button class="active" data-period="week">Woche</button><button data-period="month">Monat</button></div>
+ <div class="small" id="periodText" style="margin-top:8px"></div></div>
+ <div class="grid2"><div class="metric"><span>Erbrechen</span><strong id="vomitCount">0</strong><span>erfasste Ereignisse</span></div><div class="metric"><span>Durchfall</span><strong id="diarrheaCount">0</strong><span>erfasste Ereignisse</span></div></div>
+ <div class="card" style="margin-top:13px"><h3 style="margin:0 0 8px">Futter wurde gut gefressen</h3><p class="small">Anteil der Einträge mit „Viel“ je Futtersorte. Nur Sorten mit mindestens einem Eintrag werden angezeigt.</p><div id="foodStats"></div></div>
+ <div class="card"><h3 style="margin:0 0 8px">Fressmengen</h3><div id="amountStats"></div></div>
+ <p class="small">Die Statistik wertet nur gespeicherte Einträge aus. „Häufigkeit“ bedeutet die Anzahl einzeln dokumentierter Ereignisse, nicht die Anzahl der Tage.</p>
+</section>
+<section id="view-settings" class="hidden">
+ <h2>Einstellungen & Datensicherung</h2>
+ <div class="card"><h3 style="margin-top:0">Futtersorten verwalten</h3><p class="small">Trage deine üblichen Sorten ein. Du kannst sie beim Erfassen auswählen.</p><div id="foodList"></div><div class="row" style="margin-top:10px"><input id="newFood" placeholder="Neue Futtersorte"><button class="secondary" id="addFood">Hinzufügen</button></div></div>
+ <div class="card"><h3 style="margin-top:0">Daten sichern</h3><p class="small">Die Daten bleiben auf diesem Gerät und in diesem Browser gespeichert. Exportiere regelmäßig eine Sicherung.</p><button class="secondary" id="exportBtn" style="width:100%">Daten exportieren (JSON)</button><label for="importFile">Sicherung wiederherstellen</label><input type="file" id="importFile" accept="application/json"></div>
+ <div class="card"><h3 style="margin-top:0">Wichtiger Hinweis</h3><p class="small">Diese App ist ein Dokumentationswerkzeug und ersetzt keine tierärztliche Untersuchung. Bei wiederholtem Erbrechen, anhaltendem Durchfall, Blut, deutlicher Schlappheit oder wenn eine Katze nicht frisst, bitte tierärztlich abklären lassen.</p></div>
+</section>
+</main>
+<nav>
+<button class="active" data-view="today"><b>＋</b>Eintragen</button>
+<button data-view="history"><b>▤</b>Verlauf</button>
+<button data-view="stats"><b>▥</b>Statistik</button>
+<button data-view="settings"><b>⚙</b>Mehr</button>
+</nav>
+<script>
+const cats=["Perry","Simba","Nala"];
+const defaultFoods=["Nassfutter – Sorte ergänzen","Trockenfutter – Sorte ergänzen"];
+let data=JSON.parse(localStorage.getItem("catDiaryData")||"[]");
+let foods=JSON.parse(localStorage.getItem("catDiaryFoods")||"null")||defaultFoods;
+let period="week";
+const $=id=>document.getElementById(id);
+const today=()=>new Date().toISOString().slice(0,10);
+const fmt=d=>new Date(d+"T12:00:00").toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit",year:"numeric"});
+function save(){localStorage.setItem("catDiaryData",JSON.stringify(data));localStorage.setItem("catDiaryFoods",JSON.stringify(foods));renderAll()}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function choice(name,opts){return `<div class="choice" data-choice="${name}">${opts.map((o,i)=>`<button type="button" class="${i===0?"active":""}" data-value="${esc(o)}">${esc(o)}</button>`).join("")}</div>`}
+function buildForms(){
+ $("catForms").innerHTML=cats.map((cat,i)=>`<div class="card" data-cat="${cat}">
+ <div class="row"><div class="catname">${cat}</div><span class="pill">Katze ${i+1}</span></div>
+ <h3 style="font-size:14px;margin:15px 0 3px">Fütterung dokumentieren</h3>
+ <label>Futtersorte</label><select class="food">${foods.map(f=>`<option>${esc(f)}</option>`).join("")}</select>
+ <label>Fressmenge</label>${choice("amount",["Nichts","Wenig","Viel"])}
+ <button class="primary saveFeed">Fütterung speichern</button>
+ <hr><h3 style="font-size:14px;margin:0">Gesundheit dokumentieren</h3>
+ <label>Erbrechen?</label>${choice("vomit",["Nein","Ja"])}
+ <div class="vomitDetails hidden"><label>Beschaffenheit (Mehrfachauswahl möglich)</label>${choice("texture",["Futter","Schaum","Flüssigkeit","Haare","Galle","Unverdautes Futter","Sonstiges"])}
+ <label>Wie oft?</label><select class="vomitTimes"><option>1</option><option>2</option><option>3</option><option>4 oder mehr</option></select></div>
+ <label>Durchfall?</label>${choice("diarrhea",["Nein","Ja"])}
+ <div class="diarrheaDetails hidden"><label>Wie oft?</label><select class="diarrheaTimes"><option>1</option><option>2</option><option>3</option><option>4 oder mehr</option></select></div>
+ <label>Notiz (optional)</label><textarea class="note" placeholder="Zum Beispiel Auffälligkeiten, Verhalten oder besondere Umstände"></textarea>
+ <button class="primary saveHealth">Gesundheitseintrag speichern</button>
+ </div>`).join("");
+ document.querySelectorAll("[data-choice]").forEach(group=>group.addEventListener("click",e=>{if(e.target.tagName!=="BUTTON")return;if(group.dataset.choice==="texture"){e.target.classList.toggle("active");return}group.querySelectorAll("button").forEach(b=>b.classList.remove("active"));e.target.classList.add("active");const card=group.closest("[data-cat]");if(group.dataset.choice==="vomit")card.querySelector(".vomitDetails").classList.toggle("hidden",e.target.dataset.value!=="Ja");if(group.dataset.choice==="diarrhea")card.querySelector(".diarrheaDetails").classList.toggle("hidden",e.target.dataset.value!=="Ja")}));
+ document.querySelectorAll(".saveFeed").forEach(btn=>btn.onclick=()=>{const c=btn.closest("[data-cat]");const amount=c.querySelector('[data-choice="amount"] .active').dataset.value;data.push({id:crypto.randomUUID(),date:$("entryDate").value,cat:c.dataset.cat,type:"feed",food:c.querySelector(".food").value,amount,created:Date.now()});save();});
+ document.querySelectorAll(".saveHealth").forEach(btn=>btn.onclick=()=>{const c=btn.closest("[data-cat]");const vomit=c.querySelector('[data-choice="vomit"] .active').dataset.value==="Ja";const diarrhea=c.querySelector('[data-choice="diarrhea"] .active').dataset.value==="Ja";if(!vomit&&!diarrhea&&!c.querySelector(".note").value.trim()){alert("Bitte wähle Erbrechen oder Durchfall aus oder ergänze eine Notiz.");return}
+ let textures=vomit?[...c.querySelector('[data-choice="texture"]').querySelectorAll(".active")].map(b=>b.dataset.value):[];
+ // Texture control is single-choice by default; allow selecting one descriptive category.
+ data.push({id:crypto.randomUUID(),date:$("entryDate").value,cat:c.dataset.cat,type:"health",vomit:vomit?Number(c.querySelector(".vomitTimes").value==="4 oder mehr"?4:c.querySelector(".vomitTimes").value):0,diarrhea:diarrhea?Number(c.querySelector(".diarrheaTimes").value==="4 oder mehr"?4:c.querySelector(".diarrheaTimes").value):0,textures,note:c.querySelector(".note").value.trim(),created:Date.now()});save();});
+}
+function deleteEntry(id){if(confirm("Diesen Eintrag wirklich löschen?")){data=data.filter(x=>x.id!==id);save()}}
+function renderToday(){
+ const date=$("entryDate").value;
+ $("todayLabel").textContent=fmt(date);
+ const items=data.filter(x=>x.date===date).sort((a,b)=>b.created-a.created);
+ $("todayEntries").innerHTML=items.length?items.map(x=>`<div class="entry"><div class="row"><b>${esc(x.cat)} · ${x.type==="feed"?"Fütterung":"Gesundheit"}</b><button class="danger" onclick="deleteEntry('${x.id}')">Löschen</button></div>${x.type==="feed"?`${esc(x.food)} · ${esc(x.amount)} gefressen`:`${x.vomit?`Erbrechen: ${x.vomit}× (${esc((x.textures||[]).join(", ")||"Beschaffenheit nicht angegeben")})`:"Kein Erbrechen"}${x.diarrhea?` · Durchfall: ${x.diarrhea}×`:" · Kein Durchfall"}${x.note?`<br>${esc(x.note)}`:""}`}</div>`).join(""):'<div class="empty">Für diesen Tag gibt es noch keine Einträge.</div>';
+}
+function renderHistory(){
+ const cat=$("historyCat").value,month=$("historyMonth").value;
+ const items=data.filter(x=>(cat==="Alle"||x.cat===cat)&&(!month||x.date.startsWith(month))).sort((a,b)=>b.date.localeCompare(a.date)||b.created-a.created);
+ $("historyList").innerHTML=items.length?items.map(x=>`<div class="entry"><div class="row"><b>${fmt(x.date)} · ${esc(x.cat)}</b><button class="danger" onclick="deleteEntry('${x.id}')">Löschen</button></div>${x.type==="feed"?`Fütterung: ${esc(x.food)} – ${esc(x.amount)}`:`${x.vomit?`Erbrechen ${x.vomit}× (${esc((x.textures||[]).join(", "))})`:"Kein Erbrechen"} · ${x.diarrhea?`Durchfall ${x.diarrhea}×`:"Kein Durchfall"}${x.note?`<br>${esc(x.note)}`:""}`}</div>`).join(""):'<div class="empty">Keine Einträge für diese Auswahl.</div>';
+}
+function getRange(){
+ const now=new Date(),start=new Date(now);
+ if(period==="week"){const day=(now.getDay()+6)%7;start.setDate(now.getDate()-day)}
+ else start.setDate(1);
+ start.setHours(0,0,0,0);const end=new Date(now);end.setHours(23,59,59,999);
+ return {start:start.toISOString().slice(0,10),end:end.toISOString().slice(0,10)};
+}
+function renderStats(){
+ const cat=$("statsCat").value,{start,end}=getRange();const items=data.filter(x=>(cat==="Alle Katzen"||x.cat===cat)&&x.date>=start&&x.date<=end);
+ $("periodText").textContent=`${fmt(start)} bis ${fmt(end)}`;
+ $("vomitCount").textContent=items.filter(x=>x.type==="health").reduce((s,x)=>s+(x.vomit||0),0);
+ $("diarrheaCount").textContent=items.filter(x=>x.type==="health").reduce((s,x)=>s+(x.diarrhea||0),0);
+ const fs={};items.filter(x=>x.type==="feed").forEach(x=>{fs[x.food]??={total:0,well:0,none:0,little:0};fs[x.food].total++;if(x.amount==="Viel")fs[x.food].well++;if(x.amount==="Nichts")fs[x.food].none++;if(x.amount==="Wenig")fs[x.food].little++});
+ const list=Object.entries(fs).sort((a,b)=>(b[1].well/b[1].total)-(a[1].well/a[1].total));
+ $("foodStats").innerHTML=list.length?list.map(([name,v])=>{let p=Math.round(v.well/v.total*100);return `<div style="margin:12px 0"><div class="row"><b>${esc(name)}</b><b>${p}%</b></div><div class="barline"><i style="width:${p}%"></i></div><div class="small">${v.well}× viel von ${v.total} Fütterungen · ${v.little}× wenig · ${v.none}× nichts</div></div>`}).join(""):'<div class="empty">Noch keine Fütterungsdaten in diesem Zeitraum.</div>';
+ const totals={Nichts:0,Wenig:0,Viel:0};items.filter(x=>x.type==="feed").forEach(x=>totals[x.amount]++);
+ $("amountStats").innerHTML=Object.entries(totals).map(([k,v])=>`<div class="row"><span>${k}</span><b>${v}</b></div>`).join("");
+}
+function renderFoods(){$("foodList").innerHTML=foods.map((f,i)=>`<div class="row entry"><span>${esc(f)}</span><button class="danger" onclick="removeFood(${i})">Entfernen</button></div>`).join("")}
+function removeFood(i){if(confirm("Futtersorte entfernen? Bereits gespeicherte Einträge bleiben erhalten.")){foods.splice(i,1);localStorage.setItem("catDiaryFoods",JSON.stringify(foods));buildForms();renderFoods()}}
+function renderAll(){renderToday();renderHistory();renderStats();renderFoods()}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));b.classList.add("active");["today","history","stats","settings"].forEach(v=>$("view-"+v).classList.toggle("hidden",v!==b.dataset.view));if(b.dataset.view==="stats")renderStats()});
+document.querySelectorAll("[data-period]").forEach(b=>b.onclick=()=>{period=b.dataset.period;document.querySelectorAll("[data-period]").forEach(x=>x.classList.toggle("active",x===b));renderStats()});
+$("entryDate").value=today();$("todayLabel").textContent=fmt(today());$("entryDate").onchange=renderToday;
+$("historyMonth").value=today().slice(0,7);$("historyCat").onchange=renderHistory;$("historyMonth").onchange=renderHistory;$("statsCat").onchange=renderStats;
+$("addFood").onclick=()=>{const f=$("newFood").value.trim();if(!f)return;if(!foods.includes(f))foods.push(f);$("newFood").value="";localStorage.setItem("catDiaryFoods",JSON.stringify(foods));buildForms();renderFoods()};
+$("exportBtn").onclick=()=>{const blob=new Blob([JSON.stringify({data,foods,exportedAt:new Date().toISOString()},null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="katzen-tagebuch-sicherung.json";a.click();URL.revokeObjectURL(a.href)};
+$("importFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const obj=JSON.parse(await f.text());if(!Array.isArray(obj.data)||!Array.isArray(obj.foods))throw Error();if(confirm("Vorhandene Daten durch die Sicherung ersetzen?")){data=obj.data;foods=obj.foods;save();buildForms();renderAll();alert("Sicherung wurde importiert.")}}catch{alert("Die Datei konnte nicht gelesen werden.")}e.target.value=""};
+buildForms();renderAll();
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+</script>
+</body></html>
